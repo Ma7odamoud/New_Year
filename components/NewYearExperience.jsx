@@ -1089,11 +1089,6 @@ export default function NewYearExperience() {
               </div>
             </div>
 
-            <div className="sync-status">
-              <span className="sync-dot" />
-              <span id="sync-status-text">{syncStatus}</span>
-            </div>
-
             <p className="countdown-note">
               استني هنا يا حبيبتي.. أول ما التايمر يخلص المفاجأة هتفتح قدامك على طول{' '}
               <IconSparkles size={15} className="inline-icon" />
