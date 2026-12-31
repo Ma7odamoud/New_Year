@@ -2116,6 +2116,78 @@ button {
   transform: rotate(0deg) translateY(-8px) scale(1.03);
 }
 
+/* =========================================================
+   VECTOR SVG ICON ALIGNMENT & ACCENTS
+   ========================================================= */
+.svg-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.inline-icon {
+  vertical-align: -0.15em;
+}
+
+.inline-flex-center {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.accent-rose {
+  color: var(--rose-glow);
+}
+
+.confirm-icon-wrap {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(240, 109, 145, 0.2), rgba(243, 201, 139, 0.16));
+  border: 1px solid var(--border-gold);
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(240, 109, 145, 0.24);
+}
+
+.flip-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(240, 109, 145, 0.18), rgba(243, 201, 139, 0.14));
+  border: 1px solid rgba(243, 201, 139, 0.3);
+  color: var(--gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.letter-top-ornament,
+.secret-sparkle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  letter-spacing: normal;
+}
+
+.key-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ctrl-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,6 +1,25 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  IconArrowUp,
+  IconBackspace,
+  IconChevronLeft,
+  IconChevronRight,
+  IconClock,
+  IconClose,
+  IconDownload,
+  IconHeart,
+  IconMoon,
+  IconMusic,
+  IconPause,
+  IconPlay,
+  IconRing,
+  IconSend,
+  IconShieldHeart,
+  IconSparkles,
+  IconStar,
+} from './Icons';
 
 const NADA_PIN = '300626';
 const TEST_PIN = '000000';
@@ -11,21 +30,21 @@ const BEGINNING_UTC = Date.UTC(2026, 5, 29, 22, 0, 0);
 const WHATSAPP_NUMBER = '201027643232';
 
 const CONFIRM_STEPS = [
-  { emoji: '✨', text: 'جاهزه؟', btn: 'نعم' },
-  { emoji: '🙈', text: 'متاكده ؟', btn: 'اه' },
-  { emoji: '👀', text: 'اكيييييييييد؟', btn: 'اه' },
+  { icon: 'sparkles', text: 'جاهزه؟', btn: 'نعم' },
+  { icon: 'heart', text: 'متاكده ؟', btn: 'اه' },
+  { icon: 'star', text: 'اكيييييييييد؟', btn: 'اه' },
   {
-    emoji: '😂♥',
+    icon: 'clock',
     text: 'شربتيها يا كروديا استني التايمر واياكي تخرجي من الويب سايت غير لما التايمر يخلص',
     btn: null,
   },
 ];
 
 const SONG_LYRICS = [
-  'ده انتي جنة تكفينا.. وكل يوم معاكي أحلى من اللي قبله ♥',
-  'معاكي الدنيا ليها طعم تاني.. وضحكتك بتنسيني كل حاجة ✨',
-  'إيدينا في إيد بعض ومكملين.. وعد موري ونوني ♥',
-  'أحلى ٦ شهور في عمري.. ولسه العمر كله قدامنا سوا 🌙',
+  'ده انتي جنة تكفينا.. وكل يوم معاكي أحلى من اللي قبله',
+  'معاكي الدنيا ليها طعم تاني.. وضحكتك بتنسيني كل حاجة',
+  'إيدينا في إيد بعض ومكملين.. وعد موري ونوني',
+  'أحلى ٦ شهور في عمري.. ولسه العمر كله قدامنا سوا',
 ];
 
 const LOVE_LETTER_TEXT = `Happy New Year, my love
@@ -47,80 +66,114 @@ const LOVE_LETTER_TEXT = `Happy New Year, my love
 السنه انتهت بس احنا لسه مكملين يابتتتتتتتتتتتتتت`;
 
 const PHOTOS = [
-  { id: 1, w: 405, h: 720, tilt: -2.2, caption: 'أحلى ضحكة في الدنيا ♥' },
+  { id: 1, w: 405, h: 720, tilt: -2.2, caption: 'أحلى ضحكة في الدنيا' },
   { id: 2, w: 405, h: 720, tilt: 1.8, caption: 'الونس كله معاكي' },
-  { id: 3, w: 417, h: 720, tilt: -1.6, caption: 'قمر منور حياتي ✨' },
+  { id: 3, w: 417, h: 720, tilt: -1.6, caption: 'قمر منور حياتي' },
   { id: 4, w: 417, h: 720, tilt: 2.3, caption: 'لحظة متتنسيش' },
   { id: 5, w: 417, h: 720, tilt: -2.0, caption: 'أجمل صدفة وأجمل قرار' },
-  { id: 6, w: 416, h: 720, tilt: 1.5, caption: 'موري ♥ نوني' },
+  { id: 6, w: 416, h: 720, tilt: 1.5, caption: 'موري ونوني' },
   { id: 7, w: 405, h: 720, tilt: -1.8, caption: 'عيونك فيها أمان الدنيا' },
   { id: 8, w: 405, h: 720, tilt: 2.1, caption: 'أحلى اتنين في الدنيا' },
   { id: 9, w: 405, h: 720, tilt: -2.4, caption: 'ذكرياتنا اللي محفورة في قلبي' },
   { id: 10, w: 417, h: 720, tilt: 1.7, caption: 'ضحكتنا سوا بترد الروح' },
-  { id: 11, w: 405, h: 720, tilt: -1.5, caption: 'وعد موري ونوني 🤞' },
+  { id: 11, w: 405, h: 720, tilt: -1.5, caption: 'وعد موري ونوني' },
   { id: 12, w: 405, h: 720, tilt: 2.0, caption: 'كل تفصيلة معاكي حلوة' },
-  { id: 13, w: 540, h: 720, tilt: -2.1, caption: 'أطعم وأجمد واحدة ♥' },
+  { id: 13, w: 540, h: 720, tilt: -2.1, caption: 'أطعم وأجمد واحدة' },
   { id: 14, w: 540, h: 720, tilt: 1.9, caption: 'ربنا يخليكي ليا يارب' },
   { id: 15, w: 417, h: 720, tilt: -1.7, caption: '٦ شهور من الجمال' },
-  { id: 16, w: 541, h: 720, tilt: 2.2, caption: 'حكايتنا لسه بتبدأ ✨' },
-  { id: 17, w: 417, h: 720, tilt: -1.4, caption: 'مكملين في ٢٠٢٧ سوا ♥' },
+  { id: 16, w: 541, h: 720, tilt: 2.2, caption: 'حكايتنا لسه بتبدأ' },
+  { id: 17, w: 417, h: 720, tilt: -1.4, caption: 'مكملين في ٢٠٢٧ سوا' },
 ];
 
 const REASONS = [
   {
     num: '01',
-    icon: '🤍',
+    icon: 'heart-outline',
     title: 'قلبك النضيف',
     back: 'عشان انتي بني آدمة نضيفة أوي وتستاهلي أحاول عشانك طول العمر وتستاهلي كل الحلو اللي في الدنيا.',
   },
   {
     num: '02',
-    icon: '✨',
+    icon: 'sparkles',
     title: 'جمالك اللي ملهوش زي',
     back: 'بحب أفضل باصص في وشك وأتأمل في جمال خلقة ربنا.. أحلى وأجمل وأطعم واحدة شافتها عيني.',
   },
   {
     num: '03',
-    icon: '♥',
+    icon: 'heart',
     title: 'بقيتي حياتي كلها',
     back: 'مش جزء من حياتي وبس، لأ انتي بقيتي حياتي كلها يا ندى ومبقتش قادر أعيش من غيرك جنبي.',
   },
   {
     num: '04',
-    icon: '🌙',
+    icon: 'moon',
     title: 'خوفي وغيرتي عليكي',
     back: 'عشان مقدرش يكون معايا القمر ده وماغيرش عليه وماخافش عليه.. كل ده من كتر ما بعشقك والله.',
   },
   {
     num: '05',
-    icon: '🤞',
+    icon: 'promise',
     title: 'وعد موري ونوني',
     back: 'وعدنا اللي عمرنا ما نكسره.. هفضل أعمل كل اللي أقدر عليه وفوق اللي أقدر عليه عشانك بس يا نوني.',
   },
   {
     num: '06',
-    icon: '💍',
+    icon: 'ring',
     title: 'حلمنا الجاي سوا',
     back: 'مستني اليوم اللي أقرأ فيه الفاتحة وأخش البيت من بابه ونفرح سوا فرحة العمر كله يا حبيبتي.',
   },
 ];
 
 const AMBIENT_PARTICLES = [
-  { char: '♥', left: '6%', size: 14, dur: 11, delay: 0, kind: 'rise' },
-  { char: '✦', left: '14%', size: 12, dur: 9, delay: -3, kind: 'fall' },
-  { char: '♥', left: '23%', size: 18, dur: 13, delay: -6, kind: 'rise' },
-  { char: '✧', left: '32%', size: 11, dur: 10, delay: -2, kind: 'fall' },
-  { char: '♥', left: '41%', size: 13, dur: 12, delay: -8, kind: 'rise' },
-  { char: '✦', left: '52%', size: 15, dur: 11, delay: -4, kind: 'fall' },
-  { char: '♥', left: '61%', size: 16, dur: 14, delay: -1, kind: 'rise' },
-  { char: '✧', left: '70%', size: 12, dur: 9.5, delay: -5, kind: 'fall' },
-  { char: '♥', left: '79%', size: 17, dur: 12.5, delay: -7, kind: 'rise' },
-  { char: '✦', left: '88%', size: 13, dur: 10.5, delay: -3.5, kind: 'fall' },
-  { char: '♥', left: '94%', size: 15, dur: 13.5, delay: -9, kind: 'rise' },
-  { char: '✧', left: '19%', size: 10, dur: 8.5, delay: -1.5, kind: 'fall' },
-  { char: '✦', left: '47%', size: 11, dur: 9.2, delay: -6.5, kind: 'rise' },
-  { char: '♥', left: '84%', size: 12, dur: 11.5, delay: -2.5, kind: 'fall' },
+  { shape: 'heart', left: '6%', size: 15, dur: 11, delay: 0, kind: 'rise' },
+  { shape: 'sparkle', left: '14%', size: 13, dur: 9, delay: -3, kind: 'fall' },
+  { shape: 'heart', left: '23%', size: 18, dur: 13, delay: -6, kind: 'rise' },
+  { shape: 'star', left: '32%', size: 12, dur: 10, delay: -2, kind: 'fall' },
+  { shape: 'heart', left: '41%', size: 14, dur: 12, delay: -8, kind: 'rise' },
+  { shape: 'sparkle', left: '52%', size: 15, dur: 11, delay: -4, kind: 'fall' },
+  { shape: 'heart', left: '61%', size: 16, dur: 14, delay: -1, kind: 'rise' },
+  { shape: 'star', left: '70%', size: 12, dur: 9.5, delay: -5, kind: 'fall' },
+  { shape: 'heart', left: '79%', size: 17, dur: 12.5, delay: -7, kind: 'rise' },
+  { shape: 'sparkle', left: '88%', size: 13, dur: 10.5, delay: -3.5, kind: 'fall' },
+  { shape: 'heart', left: '94%', size: 15, dur: 13.5, delay: -9, kind: 'rise' },
+  { shape: 'star', left: '19%', size: 11, dur: 8.5, delay: -1.5, kind: 'fall' },
+  { shape: 'sparkle', left: '47%', size: 12, dur: 9.2, delay: -6.5, kind: 'rise' },
+  { shape: 'heart', left: '84%', size: 13, dur: 11.5, delay: -2.5, kind: 'fall' },
 ];
+
+function renderReasonIcon(name) {
+  switch (name) {
+    case 'heart-outline':
+      return <IconHeart filled={false} size={28} />;
+    case 'sparkles':
+      return <IconSparkles size={28} />;
+    case 'heart':
+      return <IconHeart filled size={28} />;
+    case 'moon':
+      return <IconMoon size={28} />;
+    case 'promise':
+      return <IconShieldHeart size={28} />;
+    case 'ring':
+      return <IconRing size={28} />;
+    default:
+      return <IconHeart filled size={28} />;
+  }
+}
+
+function renderConfirmIcon(name) {
+  switch (name) {
+    case 'sparkles':
+      return <IconSparkles size={36} />;
+    case 'heart':
+      return <IconHeart filled size={36} />;
+    case 'star':
+      return <IconStar size={34} />;
+    case 'clock':
+      return <IconClock size={36} />;
+    default:
+      return <IconSparkles size={36} />;
+  }
+}
 
 function pad2(n) {
   return String(Math.max(0, Math.floor(n))).padStart(2, '0');
@@ -396,7 +449,10 @@ export default function NewYearExperience() {
 
       const el = document.createElement('span');
       el.className = 'floating-touch-heart';
-      el.textContent = Math.random() > 0.25 ? '♥' : '✦';
+      const isHeart = Math.random() > 0.25;
+      el.innerHTML = isHeart
+        ? '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.6l-1.45-1.32C5.4 14.62 2 11.54 2 7.75 2 4.67 4.42 2.25 7.5 2.25c1.74 0 3.41.81 4.5 2.09 1.09-1.28 2.76-2.09 4.5-2.09 3.08 0 5.5 2.42 5.5 5.5 0 3.79-3.4 6.87-8.55 11.54L12 20.6z"/></svg>'
+        : '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.1L20.2 10l-6.1 1.9L12 18l-2.1-6.1L3.8 10l6.1-1.9L12 2z"/></svg>';
       const offsetX = (Math.random() - 0.5) * 26;
       const offsetY = (Math.random() - 0.5) * 14;
       el.style.left = `${x + offsetX}px`;
@@ -851,12 +907,17 @@ export default function NewYearExperience() {
               className={`ambient-particle ${p.kind}`}
               style={{
                 left: p.left,
-                fontSize: `${p.size}px`,
                 animationDuration: `${p.dur}s`,
                 animationDelay: `${p.delay}s`,
               }}
             >
-              {p.char}
+              {p.shape === 'heart' ? (
+                <IconHeart filled size={p.size} />
+              ) : p.shape === 'sparkle' ? (
+                <IconSparkles size={p.size} />
+              ) : (
+                <IconStar size={p.size} />
+              )}
             </span>
           ))}
         </div>
@@ -875,8 +936,10 @@ export default function NewYearExperience() {
         <section id="stage-gate" className="stage stage-fullscreen stage-fade-in" aria-label="بوابة الدخول">
           <div className="glass-panel gate-card float-gentle">
             <div className="crest-badge">
-              <span className="crest-heart pulse-heart" aria-hidden="true">♥</span>
-              <span className="crest-names">موري ♥ نوني</span>
+              <span className="crest-heart pulse-heart" aria-hidden="true">
+                <IconHeart filled size={15} />
+              </span>
+              <span className="crest-names">موري ونوني</span>
             </div>
 
             <h1 className="gate-title">أهلاً يا نوني</h1>
@@ -898,7 +961,7 @@ export default function NewYearExperience() {
                     key={idx}
                     className={`pin-slot${filled ? ' filled' : ''}${isActive ? ' active-slot' : ''}`}
                   >
-                    <span>{filled ? '♥' : ''}</span>
+                    <span>{filled ? <IconHeart filled size={18} /> : ''}</span>
                   </div>
                 );
               })}
@@ -947,7 +1010,7 @@ export default function NewYearExperience() {
                 0
               </button>
               <button type="button" className="key-btn key-action" onClick={handlePinBackspace} aria-label="حذف رقم">
-                ⌫
+                <IconBackspace size={20} />
               </button>
             </div>
           </div>
@@ -966,8 +1029,8 @@ export default function NewYearExperience() {
               ))}
             </div>
 
-            <div className="confirm-emoji" aria-hidden="true">
-              {activeConfirmStep.emoji}
+            <div className="confirm-emoji confirm-icon-wrap" aria-hidden="true">
+              {renderConfirmIcon(activeConfirmStep.icon)}
             </div>
             <h2 className={`confirm-text${activeConfirmStep.btn === null ? ' is-long' : ''}`}>
               {activeConfirmStep.text}
@@ -1031,7 +1094,10 @@ export default function NewYearExperience() {
               <span id="sync-status-text">{syncStatus}</span>
             </div>
 
-            <p className="countdown-note">استني هنا يا حبيبتي.. أول ما التايمر يخلص المفاجأة هتفتح قدامك على طول ✨</p>
+            <p className="countdown-note">
+              استني هنا يا حبيبتي.. أول ما التايمر يخلص المفاجأة هتفتح قدامك على طول{' '}
+              <IconSparkles size={15} className="inline-icon" />
+            </p>
           </div>
         </section>
       )}
@@ -1053,7 +1119,7 @@ export default function NewYearExperience() {
               spawnTouchHeart(rect.left + rect.width / 2, rect.top, 5);
             }}
           >
-            ♥
+            <IconHeart filled size={24} />
           </button>
 
           {/* Floating Back-to-Top Button — Appears after scrolling down */}
@@ -1067,7 +1133,7 @@ export default function NewYearExperience() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
-            ↑
+            <IconArrowUp size={21} />
           </button>
 
           {/* Persistent Compact Mini Music Bar — Appears ONLY after scrolling below the song section */}
@@ -1098,7 +1164,7 @@ export default function NewYearExperience() {
                 toggleAudio();
               }}
             >
-              {isPlaying ? '❚❚' : '▶'}
+              {isPlaying ? <IconPause size={16} /> : <IconPlay size={16} />}
             </button>
           </div>
         </>
@@ -1118,7 +1184,9 @@ export default function NewYearExperience() {
               </p>
               <div className="hero-ornament" aria-hidden="true">
                 <span />
-                <i className="pulse-heart">♥</i>
+                <i className="pulse-heart">
+                  <IconHeart filled size={18} />
+                </i>
                 <span />
               </div>
             </div>
@@ -1156,15 +1224,22 @@ export default function NewYearExperience() {
                   <div className="envelope-body">
                     <div className="envelope-back" />
                     <div className="envelope-letter-peek">
-                      <span>Happy New Year, my love ♥</span>
+                      <span>
+                        Happy New Year, my love{' '}
+                        <IconHeart filled size={14} className="inline-icon" />
+                      </span>
                     </div>
                     <div className="envelope-front" />
                     <div className="envelope-flap" />
-                    <div className="wax-seal pulse-seal" aria-hidden="true">♥</div>
+                    <div className="wax-seal pulse-seal" aria-hidden="true">
+                      <IconHeart filled size={24} />
+                    </div>
                   </div>
                   <div className="envelope-address">
                     <span className="env-to">إلى: ندى (نوني)</span>
-                    <span className="env-from">من: موري ♥</span>
+                    <span className="env-from">
+                      من: موري <IconHeart filled size={13} className="inline-icon accent-rose" />
+                    </span>
                   </div>
                   <span className="envelope-cta">
                     {envelopeOpen ? 'اقفلي الجواب' : 'دوسي على الختم عشان تفتحي الجواب'}
@@ -1173,10 +1248,16 @@ export default function NewYearExperience() {
 
                 {letterVisible && (
                   <article id="love-letter-paper" className="letter-paper" aria-label="رسالة الحب">
-                    <div className="letter-top-ornament" aria-hidden="true">✦ ♥ ✦</div>
+                    <div className="letter-top-ornament" aria-hidden="true">
+                      <IconSparkles size={16} />
+                      <IconHeart filled size={16} />
+                      <IconSparkles size={16} />
+                    </div>
                     <div className="letter-content">{LOVE_LETTER_TEXT}</div>
                     <div className="letter-sign">
-                      <span>حبيبك موري ♥</span>
+                      <span className="inline-flex-center">
+                        حبيبك موري <IconHeart filled size={17} className="inline-icon" />
+                      </span>
                     </div>
                   </article>
                 )}
@@ -1204,7 +1285,9 @@ export default function NewYearExperience() {
 
                 <div className="music-info">
                   <div className="music-header">
-                    <span className="music-badge">أغنيتنا ♥</span>
+                    <span className="music-badge inline-flex-center">
+                      <IconMusic size={14} className="inline-icon" /> أغنيتنا
+                    </span>
                     <h2 className="music-title">جنة تكفينا</h2>
                     <p className="music-artist">محمود العسيلي</p>
                   </div>
@@ -1248,7 +1331,7 @@ export default function NewYearExperience() {
                         onClick={toggleAudio}
                         aria-label="تشغيل الأغنية"
                       >
-                        <span>{isPlaying ? '❚❚' : '▶'}</span>
+                        {isPlaying ? <IconPause size={22} /> : <IconPlay size={22} />}
                       </button>
                       <button type="button" className="ctrl-btn" onClick={() => skipAudio(10)} aria-label="تقديم 10 ثواني">
                         +10s
@@ -1276,7 +1359,7 @@ export default function NewYearExperience() {
                   setIsPlaying(false);
                   setSeekPercent(0);
                   setAudioCurrent('0:00');
-                  setAudioHint('دوسي تشغيل واسمعي أغنيتنا وانتي بتقرئي ♥');
+                  setAudioHint('دوسي تشغيل واسمعي أغنيتنا وانتي بتقرئي');
                 }}
               >
                 <source src="/song/Ganna%20Tekfena.mp3" type="audio/mpeg" />
@@ -1313,7 +1396,10 @@ export default function NewYearExperience() {
                   </div>
                 </div>
 
-                <p className="counter-caption">٦ شهور عدوا في لمح البصر.. ولسه قدامنا العمر كله سوا ♥</p>
+                <p className="counter-caption">
+                  ٦ شهور عدوا في لمح البصر.. ولسه قدامنا العمر كله سوا{' '}
+                  <IconHeart filled size={14} className="inline-icon accent-rose" />
+                </p>
               </div>
             </div>
           </section>
@@ -1328,7 +1414,9 @@ export default function NewYearExperience() {
 
               <ol className="timeline">
                 <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.05s' }}>
-                  <div className="timeline-dot" aria-hidden="true">♥</div>
+                  <div className="timeline-dot" aria-hidden="true">
+                    <IconHeart filled size={13} />
+                  </div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">30 / 6 / 2026</span>
                     <h3>بدايتنا وأجمل قرار</h3>
@@ -1337,7 +1425,9 @@ export default function NewYearExperience() {
                 </li>
 
                 <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.12s' }}>
-                  <div className="timeline-dot" aria-hidden="true">✦</div>
+                  <div className="timeline-dot" aria-hidden="true">
+                    <IconSparkles size={14} />
+                  </div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">أيام التحدي</span>
                     <h3>عدينا الصعب سوا وأقوى من الأول</h3>
@@ -1346,7 +1436,9 @@ export default function NewYearExperience() {
                 </li>
 
                 <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.19s' }}>
-                  <div className="timeline-dot" aria-hidden="true">♥</div>
+                  <div className="timeline-dot" aria-hidden="true">
+                    <IconHeart filled size={13} />
+                  </div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">٦ شهور كاملين</span>
                     <h3>نص سنة من الضحك والونس</h3>
@@ -1355,7 +1447,9 @@ export default function NewYearExperience() {
                 </li>
 
                 <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.26s' }}>
-                  <div className="timeline-dot" aria-hidden="true">★</div>
+                  <div className="timeline-dot" aria-hidden="true">
+                    <IconStar size={13} />
+                  </div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">1 / 1 / 2027</span>
                     <h3>سنة جديدة بـ وعد موري ونوني</h3>
@@ -1364,7 +1458,9 @@ export default function NewYearExperience() {
                 </li>
 
                 <li className="timeline-item timeline-item-future reveal reveal-slide" style={{ '--delay': '0.33s' }}>
-                  <div className="timeline-dot" aria-hidden="true">💍</div>
+                  <div className="timeline-dot" aria-hidden="true">
+                    <IconRing size={15} />
+                  </div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">حلمنا اللي جاي</span>
                     <h3>يوم قراية الفاتحة</h3>
@@ -1381,7 +1477,7 @@ export default function NewYearExperience() {
               <div className="section-head">
                 <span className="section-kicker">كل صورة فيها حكاية</span>
                 <h2 className="section-title">ألبوم ذكرياتنا</h2>
-                <p className="section-desc">دوسي على أي صورة عشان تشوفيها كاملة ♥</p>
+                <p className="section-desc">دوسي على أي صورة عشان تشوفيها كاملة</p>
               </div>
 
               <div id="polaroid-grid" className="polaroid-grid" aria-label="معرض الصور">
@@ -1399,7 +1495,9 @@ export default function NewYearExperience() {
                       aria-label={`فتح الصورة ${photo.id}: ${photo.caption}`}
                       onClick={() => openLightbox(idx)}
                     >
-                      <span className="polaroid-pin" aria-hidden="true">♥</span>
+                      <span className="polaroid-pin" aria-hidden="true">
+                        <IconHeart filled size={12} />
+                      </span>
                       <div className="polaroid-frame">
                         <img
                           src={`/assets/optimized/photo-${numStr}.webp`}
@@ -1446,7 +1544,9 @@ export default function NewYearExperience() {
                         <div className="flip-card-inner">
                           <div className="flip-face flip-front">
                             <span className="flip-num">{card.num}</span>
-                            <span className="flip-icon float-icon" aria-hidden="true">{card.icon}</span>
+                            <span className="flip-icon float-icon" aria-hidden="true">
+                              {renderReasonIcon(card.icon)}
+                            </span>
                             <h3>{card.title}</h3>
                             <span className="flip-hint">دوسي هنا</span>
                           </div>
@@ -1488,7 +1588,8 @@ export default function NewYearExperience() {
                   className="btn-romantic"
                   onClick={handleDownloadKeepsake}
                 >
-                  تحميل الكارت على موبايلك ♥
+                  <IconDownload size={19} />
+                  <span>تحميل الكارت على موبايلك</span>
                 </button>
               </div>
             </div>
@@ -1518,11 +1619,17 @@ export default function NewYearExperience() {
               >
                 <div className="secret-envelope-inner">
                   <div className="secret-front">
-                    <span className="secret-wax pulse-seal" aria-hidden="true">♥</span>
+                    <span className="secret-wax pulse-seal" aria-hidden="true">
+                      <IconHeart filled size={22} />
+                    </span>
                     <span className="secret-label">افتحيني يا نوني</span>
                   </div>
                   <div className="secret-back">
-                    <span className="secret-sparkle" aria-hidden="true">✨ ♥ ✨</span>
+                    <span className="secret-sparkle" aria-hidden="true">
+                      <IconSparkles size={16} />
+                      <IconHeart filled size={16} className="accent-rose" />
+                      <IconSparkles size={16} />
+                    </span>
                     <p className="secret-message">بعشقك يا نووووونييييييييي</p>
                     <span className="secret-sub">— موري</span>
                   </div>
@@ -1538,7 +1645,7 @@ export default function NewYearExperience() {
                 <div className="section-head compact">
                   <span className="section-kicker">دورك دلوقتي يا حبيبتي</span>
                   <h2 className="section-title">اكتبي أمنيتك للسنة الجديدة</h2>
-                  <p className="section-desc">اكتبي أي حاجة في قلبك لـ موري وابعتيها على طول على واتساب ♥</p>
+                  <p className="section-desc">اكتبي أي حاجة في قلبك لـ موري وابعتيها على طول على واتساب</p>
                 </div>
 
                 <label htmlFor="wish-input" className="sr-only">
@@ -1565,7 +1672,8 @@ export default function NewYearExperience() {
                   className="btn-romantic btn-whatsapp"
                   onClick={handleSendWish}
                 >
-                  ابعتيها لـ موري على واتساب ♥
+                  <IconSend size={18} />
+                  <span>ابعتيها لـ موري على واتساب</span>
                 </button>
               </div>
             </div>
@@ -1595,7 +1703,7 @@ export default function NewYearExperience() {
           }}
         >
           <button type="button" className="lb-btn lb-close" onClick={closeLightbox} aria-label="إغلاق">
-            ✕
+            <IconClose size={20} />
           </button>
           <button
             type="button"
@@ -1607,7 +1715,7 @@ export default function NewYearExperience() {
               setLbIndex((i) => (i - 1 + PHOTOS.length) % PHOTOS.length);
             }}
           >
-            ‹
+            <IconChevronLeft size={22} />
           </button>
           <div className="lb-stage" onClick={(e) => e.stopPropagation()}>
             <img
@@ -1633,7 +1741,7 @@ export default function NewYearExperience() {
               setLbIndex((i) => (i + 1) % PHOTOS.length);
             }}
           >
-            ›
+            <IconChevronRight size={22} />
           </button>
         </div>
       )}
