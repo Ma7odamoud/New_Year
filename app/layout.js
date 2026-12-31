@@ -23,8 +23,31 @@ const amiri = Amiri({
 });
 
 export const metadata = {
-  title: 'موري ♥ نوني — 2027',
-  description: 'هدية السنة الجديدة ٢٠٢٧ من موري لـ ندى (نوني)',
+  metadataBase: new URL('https://mory-noni-new-year.vercel.app'),
+  title: 'كل سنة وانتي معايا يا روح قلبي',
+  description: 'مفاجأة مخصوصة عشانك يا نوني.. افتحي اللينك مستنياكي',
+  openGraph: {
+    title: 'كل سنة وانتي معايا يا روح قلبي',
+    description: 'مفاجأة مخصوصة عشانك يا نوني.. افتحي اللينك مستنياكي',
+    url: 'https://mory-noni-new-year.vercel.app',
+    siteName: 'موري ونوني',
+    locale: 'ar_EG',
+    type: 'website',
+    images: [
+      {
+        url: '/og-cover.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Mory & Nony 2027',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'كل سنة وانتي معايا يا روح قلبي',
+    description: 'مفاجأة مخصوصة عشانك يا نوني.. افتحي اللينك مستنياكي',
+    images: ['/og-cover.jpg'],
+  },
   icons: {
     icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232b0816'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36' fill='%23ff8fb0'%3E%E2%99%A5%3C/text%3E%3C/svg%3E",
   },
