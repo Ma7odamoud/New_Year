@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const NADA_PIN = '300626';
 const TEST_PIN = '000000';
-// January 1, 2027 00:00:00 Africa/Cairo (UTC+2) === 2026-12-31T22:00:00Z
-const TARGET_NEW_YEAR_UTC = Date.UTC(2026, 11, 31, 22, 0, 0);
+// January 1, 2027 00:15:00 Africa/Cairo (UTC+2) === 2026-12-31T22:15:00Z
+const TARGET_NEW_YEAR_UTC = Date.UTC(2026, 11, 31, 22, 15, 0);
 // June 30, 2026 00:00:00 Africa/Cairo (UTC+2) === 2026-06-29T22:00:00Z
 const BEGINNING_UTC = Date.UTC(2026, 5, 29, 22, 0, 0);
 const WHATSAPP_NUMBER = '201027643232';
@@ -944,7 +944,7 @@ export default function NewYearExperience() {
           <div className="glass-panel countdown-card">
             <div className="promise-pill">وعد موري ونوني ♥</div>
             <h2 className="countdown-heading">السنة الجديدة ٢٠٢٧ قربت يا نوني</h2>
-            <p className="countdown-sub">الموقع هيفتح لوحده أول ما الساعة تيجي ١٢ بالظبط بتوقيت القاهرة</p>
+            <p className="countdown-sub">الموقع هيفتح لوحده أول ما الساعة تيجي ١٢:١٥ بتوقيت القاهرة</p>
 
             <div className="countdown-grid" dir="ltr" aria-live="off">
               <div className="time-tile">
