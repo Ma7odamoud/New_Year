@@ -1124,6 +1124,66 @@ export default function NewYearExperience() {
             </div>
           </header>
 
+          {/* INTERACTIVE SEALED ENVELOPE & LOVE LETTER */}
+          <section className="section letter-section reveal" id="letter-section">
+            <div className="container">
+              <div className="section-head">
+                <span className="section-kicker">رسالة من قلبي ليكي</span>
+                <h2 className="section-title">افتحي الجواب يا نوني</h2>
+              </div>
+
+              <div className="envelope-stage">
+                <button
+                  type="button"
+                  id="envelope-trigger"
+                  className={`envelope-wrapper${envelopeOpen ? ' is-open' : ' float-envelope'}`}
+                  aria-expanded={envelopeOpen}
+                  aria-controls="love-letter-paper"
+                  onClick={(e) => {
+                    const next = !envelopeOpen;
+                    setEnvelopeOpen(next);
+                    if (next) {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setTimeout(() => {
+                        setLetterVisible(true);
+                        spawnTouchHeart(rect.left + rect.width / 2, rect.top + 40, 5);
+                      }, 320);
+                    } else {
+                      setLetterVisible(false);
+                    }
+                  }}
+                >
+                  <div className="envelope-body">
+                    <div className="envelope-back" />
+                    <div className="envelope-letter-peek">
+                      <span>Happy New Year, my love ♥</span>
+                    </div>
+                    <div className="envelope-front" />
+                    <div className="envelope-flap" />
+                    <div className="wax-seal pulse-seal" aria-hidden="true">♥</div>
+                  </div>
+                  <div className="envelope-address">
+                    <span className="env-to">إلى: ندى (نوني)</span>
+                    <span className="env-from">من: موري ♥</span>
+                  </div>
+                  <span className="envelope-cta">
+                    {envelopeOpen ? 'اقفلي الجواب' : 'دوسي على الختم عشان تفتحي الجواب'}
+                  </span>
+                </button>
+
+                {letterVisible && (
+                  <article id="love-letter-paper" className="letter-paper" aria-label="رسالة الحب">
+                    <div className="letter-top-ornament" aria-hidden="true">✦ ♥ ✦</div>
+                    <div className="letter-content">{LOVE_LETTER_TEXT}</div>
+                    <div className="letter-sign">
+                      <span>حبيبك موري ♥</span>
+                    </div>
+                  </article>
+                )}
+              </div>
+            </div>
+          </section>
+
           {/* MUSIC PLAYER SECTION */}
           <section className="section music-section reveal" id="music-section" ref={musicSectionRef}>
             <div className="container">
@@ -1221,66 +1281,6 @@ export default function NewYearExperience() {
               >
                 <source src="/song/Ganna%20Tekfena.mp3" type="audio/mpeg" />
               </audio>
-            </div>
-          </section>
-
-          {/* INTERACTIVE SEALED ENVELOPE & LOVE LETTER */}
-          <section className="section letter-section reveal" id="letter-section">
-            <div className="container">
-              <div className="section-head">
-                <span className="section-kicker">رسالة من قلبي ليكي</span>
-                <h2 className="section-title">افتحي الجواب يا نوني</h2>
-              </div>
-
-              <div className="envelope-stage">
-                <button
-                  type="button"
-                  id="envelope-trigger"
-                  className={`envelope-wrapper${envelopeOpen ? ' is-open' : ' float-envelope'}`}
-                  aria-expanded={envelopeOpen}
-                  aria-controls="love-letter-paper"
-                  onClick={(e) => {
-                    const next = !envelopeOpen;
-                    setEnvelopeOpen(next);
-                    if (next) {
-                      const rect = e.currentTarget.getBoundingClientRect();
-                      setTimeout(() => {
-                        setLetterVisible(true);
-                        spawnTouchHeart(rect.left + rect.width / 2, rect.top + 40, 5);
-                      }, 320);
-                    } else {
-                      setLetterVisible(false);
-                    }
-                  }}
-                >
-                  <div className="envelope-body">
-                    <div className="envelope-back" />
-                    <div className="envelope-letter-peek">
-                      <span>Happy New Year, my love ♥</span>
-                    </div>
-                    <div className="envelope-front" />
-                    <div className="envelope-flap" />
-                    <div className="wax-seal pulse-seal" aria-hidden="true">♥</div>
-                  </div>
-                  <div className="envelope-address">
-                    <span className="env-to">إلى: ندى (نوني)</span>
-                    <span className="env-from">من: موري ♥</span>
-                  </div>
-                  <span className="envelope-cta">
-                    {envelopeOpen ? 'اقفلي الجواب' : 'دوسي على الختم عشان تفتحي الجواب'}
-                  </span>
-                </button>
-
-                {letterVisible && (
-                  <article id="love-letter-paper" className="letter-paper" aria-label="رسالة الحب">
-                    <div className="letter-top-ornament" aria-hidden="true">✦ ♥ ✦</div>
-                    <div className="letter-content">{LOVE_LETTER_TEXT}</div>
-                    <div className="letter-sign">
-                      <span>حبيبك موري ♥</span>
-                    </div>
-                  </article>
-                )}
-              </div>
             </div>
           </section>
 
