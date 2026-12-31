@@ -1440,7 +1440,7 @@ export default function NewYearExperience() {
                         className={`flip-card${isFlipped ? ' is-flipped' : ''}`}
                         aria-pressed={isFlipped}
                         onClick={() =>
-                          setFlippedCards((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                          setFlippedCards((prev) => (prev[idx] ? {} : { [idx]: true }))
                         }
                       >
                         <div className="flip-card-inner">
