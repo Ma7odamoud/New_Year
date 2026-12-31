@@ -30,9 +30,9 @@ const BEGINNING_UTC = Date.UTC(2026, 5, 29, 22, 0, 0);
 const WHATSAPP_NUMBER = '201027643232';
 
 const CONFIRM_STEPS = [
-  { icon: 'sparkles', text: 'جاهزه؟', btn: 'نعم' },
-  { icon: 'heart', text: 'متاكده ؟', btn: 'اه' },
-  { icon: 'star', text: 'اكيييييييييد؟', btn: 'اه' },
+  { icon: 'sparkles', text: 'جاهزه؟', btn: 'اه' },
+  { icon: 'heart', text: 'متاكده ؟', btn: 'ااااااااه' },
+  { icon: 'star', text: 'اكيييييييييد؟', btn: 'اااااااااااااااااه' },
   {
     icon: 'clock',
     text: 'شربتيها يا كروديا استني التايمر واياكي تخرجي من الويب سايت غير لما التايمر يخلص',
