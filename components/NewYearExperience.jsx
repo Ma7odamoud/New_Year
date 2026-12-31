@@ -1430,28 +1430,32 @@ export default function NewYearExperience() {
                 {REASONS.map((card, idx) => {
                   const isFlipped = Boolean(flippedCards[idx]);
                   return (
-                    <button
+                    <div
                       key={card.num}
-                      type="button"
-                      className={`flip-card reveal reveal-pop${isFlipped ? ' is-flipped' : ''}`}
+                      className="reveal reveal-pop"
                       style={{ '--delay': `${idx * 0.07}s` }}
-                      aria-pressed={isFlipped}
-                      onClick={() =>
-                        setFlippedCards((prev) => ({ ...prev, [idx]: !prev[idx] }))
-                      }
                     >
-                      <div className="flip-card-inner">
-                        <div className="flip-face flip-front">
-                          <span className="flip-num">{card.num}</span>
-                          <span className="flip-icon float-icon" aria-hidden="true">{card.icon}</span>
-                          <h3>{card.title}</h3>
-                          <span className="flip-hint">دوسي هنا</span>
+                      <button
+                        type="button"
+                        className={`flip-card${isFlipped ? ' is-flipped' : ''}`}
+                        aria-pressed={isFlipped}
+                        onClick={() =>
+                          setFlippedCards((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                        }
+                      >
+                        <div className="flip-card-inner">
+                          <div className="flip-face flip-front">
+                            <span className="flip-num">{card.num}</span>
+                            <span className="flip-icon float-icon" aria-hidden="true">{card.icon}</span>
+                            <h3>{card.title}</h3>
+                            <span className="flip-hint">دوسي هنا</span>
+                          </div>
+                          <div className="flip-face flip-back">
+                            <p>{card.back}</p>
+                          </div>
                         </div>
-                        <div className="flip-face flip-back">
-                          <p>{card.back}</p>
-                        </div>
-                      </div>
-                    </button>
+                      </button>
+                    </div>
                   );
                 })}
               </div>
