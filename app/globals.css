@@ -698,51 +698,112 @@ button {
   margin-top: 6px;
 }
 
-/* Floating Heart Button */
+/* Floating Heart Button — Always Fixed & Gently Breathing */
 .floating-heart-btn {
   position: fixed;
-  bottom: 22px;
+  bottom: max(20px, env(safe-area-inset-bottom, 20px));
   left: 18px;
-  z-index: 45;
-  width: 52px;
-  height: 52px;
+  z-index: 50;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
   background: linear-gradient(135deg, #e24370, #9c1430);
-  border: 1px solid rgba(255, 226, 200, 0.45);
+  border: 1.5px solid rgba(255, 226, 200, 0.5);
   color: #fff;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 26px rgba(156, 20, 48, 0.52);
-  transition: transform 0.2s ease;
+  box-shadow: 0 10px 26px rgba(156, 20, 48, 0.56);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: heartBtnPulse 2.6s ease-in-out infinite;
 }
 
 .floating-heart-btn:hover {
-  transform: scale(1.08);
+  transform: scale(1.1);
 }
 
 .floating-heart-btn:active {
   transform: scale(0.92);
 }
 
-/* Persistent Compact Mini Music Bar */
+@keyframes heartBtnPulse {
+  0%, 100% {
+    box-shadow: 0 10px 26px rgba(226, 67, 112, 0.52), 0 0 0 0 rgba(240, 109, 145, 0.45);
+  }
+  50% {
+    box-shadow: 0 12px 32px rgba(226, 67, 112, 0.68), 0 0 0 12px rgba(240, 109, 145, 0);
+  }
+}
+
+/* Floating Back-to-Top Button — Appears Smoothly on Scroll */
+.back-to-top-btn {
+  position: fixed;
+  bottom: calc(max(20px, env(safe-area-inset-bottom, 20px)) + 64px);
+  left: 20px;
+  z-index: 50;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--surface-glass-strong);
+  border: 1.5px solid var(--border-gold);
+  color: var(--gold-bright);
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-soft);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.82);
+  transition: opacity 0.32s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.back-to-top-btn.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.back-to-top-btn:hover {
+  background: rgba(243, 201, 139, 0.22);
+  transform: translateY(-3px) scale(1.06);
+}
+
+.back-to-top-btn:active {
+  transform: scale(0.92);
+}
+
+/* Persistent Compact Mini Music Bar — Appears ONLY Below Song Section */
 .mini-player {
   position: fixed;
-  bottom: 22px;
+  bottom: max(20px, env(safe-area-inset-bottom, 20px));
   right: 18px;
-  z-index: 45;
+  z-index: 50;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 7px 10px 7px 12px;
   border-radius: 999px;
   background: var(--surface-glass-strong);
-  border: 1px solid var(--border-gold);
-  box-shadow: var(--shadow-soft);
+  border: 1.5px solid var(--border-gold);
+  box-shadow: 0 14px 32px rgba(8, 0, 4, 0.55);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  max-width: calc(100vw - 96px);
+  max-width: calc(100vw - 100px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(24px) scale(0.92);
+  transition: opacity 0.35s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mini-player.is-shown {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
 }
 
 .mini-poster {
@@ -1840,6 +1901,219 @@ button {
   }
 }
 
+/* =========================================================
+   RICH ROMANTIC MOTION & SCROLL-REVEAL ANIMATION SYSTEM
+   ========================================================= */
+
+/* Continuous Ambient Rising & Falling Hearts / Stars */
+.ambient-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-particle {
+  position: absolute;
+  user-select: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 0 8px rgba(240, 109, 145, 0.4));
+}
+
+.ambient-particle.rise {
+  bottom: -40px;
+  color: rgba(255, 143, 176, 0.52);
+  animation-name: particleRise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.ambient-particle.fall {
+  top: -40px;
+  color: rgba(243, 201, 139, 0.56);
+  animation-name: particleFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes particleRise {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.75);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(18px, -54vh, 0) rotate(14deg) scale(1.05);
+  }
+  88% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(-16px, -112vh, 0) rotate(-12deg) scale(0.85);
+    opacity: 0;
+  }
+}
+
+@keyframes particleFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.75);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(-18px, 54vh, 0) rotate(-16deg) scale(1.08);
+  }
+  88% {
+    opacity: 0.58;
+  }
+  100% {
+    transform: translate3d(16px, 112vh, 0) rotate(16deg) scale(0.82);
+    opacity: 0;
+  }
+}
+
+/* Hero Golden Shimmer Sweep */
+.hero-shimmer {
+  background: linear-gradient(
+    110deg,
+    #fffaf4 12%,
+    #f3c98b 34%,
+    #fff5e2 50%,
+    #ff9ebb 68%,
+    #fffaf4 88%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmer 5.5s linear infinite, heroFloat 4.2s ease-in-out infinite;
+}
+
+@keyframes textShimmer {
+  from { background-position: 0% center; }
+  to { background-position: 240% center; }
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* Continuous Floating & Breathing Motion */
+.float-gentle {
+  animation: floatGentle 5.2s ease-in-out infinite;
+}
+
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.float-envelope {
+  animation: floatEnvelope 3.8s ease-in-out infinite;
+}
+
+@keyframes floatEnvelope {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(-0.8deg); }
+}
+
+.float-tile {
+  animation: floatTile 3.4s ease-in-out infinite;
+  animation-delay: var(--tile-delay, 0s);
+}
+
+@keyframes floatTile {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.float-icon {
+  display: inline-block;
+  animation: floatIcon 2.8s ease-in-out infinite;
+}
+
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.08); }
+}
+
+.pulse-heart {
+  display: inline-block;
+  animation: pulseHeart 1.8s ease-in-out infinite;
+}
+
+@keyframes pulseHeart {
+  0%, 100% { transform: scale(1); }
+  30% { transform: scale(1.22); }
+  60% { transform: scale(1.06); }
+}
+
+.pulse-seal {
+  animation: pulseSeal 2.4s ease-in-out infinite;
+}
+
+@keyframes pulseSeal {
+  0%, 100% {
+    box-shadow: 0 8px 18px rgba(24, 2, 8, 0.55), 0 0 0 0 rgba(240, 109, 145, 0.45);
+  }
+  50% {
+    box-shadow: 0 8px 22px rgba(24, 2, 8, 0.6), 0 0 0 11px rgba(240, 109, 145, 0);
+  }
+}
+
+/* Soft Breathing Rose-Gold Aura on Major Glass Cards */
+.glow-card {
+  position: relative;
+  animation: cardAura 6s ease-in-out infinite alternate;
+}
+
+@keyframes cardAura {
+  from {
+    box-shadow: 0 22px 54px rgba(8, 0, 4, 0.62), 0 0 0 1px rgba(246, 206, 184, 0.16);
+  }
+  to {
+    box-shadow: 0 24px 58px rgba(8, 0, 4, 0.68), 0 0 26px rgba(240, 109, 145, 0.18);
+  }
+}
+
+/* Scroll-Triggered Entrance Reveals */
+.reveal {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--delay, 0s);
+  will-change: opacity, transform;
+}
+
+.reveal.reveal-slide {
+  transform: translateX(30px) translateY(14px);
+}
+
+.reveal.reveal-pop {
+  transform: translateY(28px) scale(0.92) rotate(var(--tilt, 0deg));
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) translateX(0);
+}
+
+.polaroid-card.reveal.is-visible {
+  transform: rotate(var(--tilt, 0deg)) translateY(0) scale(1);
+}
+
+.polaroid-card.reveal.is-visible:hover,
+.polaroid-card.reveal.is-visible:focus-visible {
+  transform: rotate(0deg) translateY(-8px) scale(1.03);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1847,5 +2121,10 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

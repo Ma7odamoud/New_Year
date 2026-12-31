@@ -105,6 +105,23 @@ const REASONS = [
   },
 ];
 
+const AMBIENT_PARTICLES = [
+  { char: '♥', left: '6%', size: 14, dur: 11, delay: 0, kind: 'rise' },
+  { char: '✦', left: '14%', size: 12, dur: 9, delay: -3, kind: 'fall' },
+  { char: '♥', left: '23%', size: 18, dur: 13, delay: -6, kind: 'rise' },
+  { char: '✧', left: '32%', size: 11, dur: 10, delay: -2, kind: 'fall' },
+  { char: '♥', left: '41%', size: 13, dur: 12, delay: -8, kind: 'rise' },
+  { char: '✦', left: '52%', size: 15, dur: 11, delay: -4, kind: 'fall' },
+  { char: '♥', left: '61%', size: 16, dur: 14, delay: -1, kind: 'rise' },
+  { char: '✧', left: '70%', size: 12, dur: 9.5, delay: -5, kind: 'fall' },
+  { char: '♥', left: '79%', size: 17, dur: 12.5, delay: -7, kind: 'rise' },
+  { char: '✦', left: '88%', size: 13, dur: 10.5, delay: -3.5, kind: 'fall' },
+  { char: '♥', left: '94%', size: 15, dur: 13.5, delay: -9, kind: 'rise' },
+  { char: '✧', left: '19%', size: 10, dur: 8.5, delay: -1.5, kind: 'fall' },
+  { char: '✦', left: '47%', size: 11, dur: 9.2, delay: -6.5, kind: 'rise' },
+  { char: '♥', left: '84%', size: 12, dur: 11.5, delay: -2.5, kind: 'fall' },
+];
+
 function pad2(n) {
   return String(Math.max(0, Math.floor(n))).padStart(2, '0');
 }
@@ -145,11 +162,12 @@ export default function NewYearExperience() {
   const [wishText, setWishText] = useState('');
   const [wishFeedback, setWishFeedback] = useState('');
 
-  // Music state
+  // Music & Floating Scroll Controls state
   const audioRef = useRef(null);
   const musicSectionRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showMiniPlayer, setShowMiniPlayer] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [posterSrc, setPosterSrc] = useState('/assets/optimized/song_poster.webp');
   const [audioCurrent, setAudioCurrent] = useState('0:00');
   const [audioDuration, setAudioDuration] = useState('0:00');
@@ -571,15 +589,45 @@ export default function NewYearExperience() {
   }, [stage, getSyncedNow]);
 
   useEffect(() => {
-    if (stage !== 'main' || !musicSectionRef.current || !('IntersectionObserver' in window)) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        setShowMiniPlayer(!entries[0]?.isIntersecting);
-      },
-      { threshold: 0.15 }
-    );
-    observer.observe(musicSectionRef.current);
-    return () => observer.disconnect();
+    if (stage !== 'main') return;
+
+    const handleScroll = () => {
+      const musicEl = musicSectionRef.current;
+      if (musicEl) {
+        const rect = musicEl.getBoundingClientRect();
+        // Show mini-player ONLY after scrolling below the music section
+        setShowMiniPlayer(rect.bottom < 20);
+      }
+      setShowBackToTop(window.scrollY > 300);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    // Scroll-reveal observer for smooth entrance animations
+    let revealObserver = null;
+    if ('IntersectionObserver' in window) {
+      const nodes = document.querySelectorAll('#stage-main .reveal');
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver?.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      );
+      nodes.forEach((el) => revealObserver.observe(el));
+    }
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (revealObserver) revealObserver.disconnect();
+    };
   }, [stage]);
 
   /* =========================================================
@@ -790,12 +838,28 @@ export default function NewYearExperience() {
 
   return (
     <>
-      {/* Ambient Starlight & Soft Bokeh Layer */}
+      {/* Ambient Starlight, Bokeh & Floating Romantic Particles Layer */}
       <div className="ambient-bg" aria-hidden="true">
         <div className="bokeh bokeh-1" />
         <div className="bokeh bokeh-2" />
         <div className="bokeh bokeh-3" />
         <div className="stars-layer" />
+        <div className="ambient-particles">
+          {AMBIENT_PARTICLES.map((p, idx) => (
+            <span
+              key={idx}
+              className={`ambient-particle ${p.kind}`}
+              style={{
+                left: p.left,
+                fontSize: `${p.size}px`,
+                animationDuration: `${p.dur}s`,
+                animationDelay: `${p.delay}s`,
+              }}
+            >
+              {p.char}
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* Celebration Canvas */}
@@ -809,9 +873,9 @@ export default function NewYearExperience() {
       {/* ========================================================= */}
       {stage === 'gate' && (
         <section id="stage-gate" className="stage stage-fullscreen stage-fade-in" aria-label="بوابة الدخول">
-          <div className="glass-panel gate-card">
+          <div className="glass-panel gate-card float-gentle">
             <div className="crest-badge">
-              <span className="crest-heart" aria-hidden="true">♥</span>
+              <span className="crest-heart pulse-heart" aria-hidden="true">♥</span>
               <span className="crest-names">موري ♥ نوني</span>
             </div>
 
@@ -886,8 +950,6 @@ export default function NewYearExperience() {
                 ⌫
               </button>
             </div>
-
-            <p className="gate-footnote">وعد موري ونوني ♥</p>
           </div>
         </section>
       )}
@@ -897,7 +959,7 @@ export default function NewYearExperience() {
       {/* ========================================================= */}
       {stage === 'confirm' && (
         <section id="stage-confirm" className="stage stage-fullscreen stage-fade-in" aria-label="تأكيد الدخول">
-          <div className="glass-panel confirm-card">
+          <div className="glass-panel confirm-card float-gentle">
             <div className="confirm-progress" aria-hidden="true">
               {CONFIRM_STEPS.map((_, idx) => (
                 <span key={idx} className={`dot${idx <= confirmIndex ? ' active' : ''}`} />
@@ -941,25 +1003,24 @@ export default function NewYearExperience() {
       {/* ========================================================= */}
       {stage === 'countdown' && (
         <section id="stage-countdown" className="stage stage-fullscreen stage-fade-in" aria-label="العد التنازلي للسنة الجديدة">
-          <div className="glass-panel countdown-card">
-            <div className="promise-pill">وعد موري ونوني ♥</div>
+          <div className="glass-panel countdown-card float-gentle">
             <h2 className="countdown-heading">السنة الجديدة ٢٠٢٧ قربت يا نوني</h2>
             <p className="countdown-sub">الموقع هيفتح لوحده أول ما الساعة تيجي ١٢:١٥ بتوقيت القاهرة</p>
 
             <div className="countdown-grid" dir="ltr" aria-live="off">
-              <div className="time-tile">
+              <div className="time-tile float-tile" style={{ '--tile-delay': '0s' }}>
                 <span className="time-value" id="cd-days">{countdown.days}</span>
                 <span className="time-label">يوم</span>
               </div>
-              <div className="time-tile">
+              <div className="time-tile float-tile" style={{ '--tile-delay': '0.35s' }}>
                 <span className="time-value" id="cd-hours">{countdown.hours}</span>
                 <span className="time-label">ساعة</span>
               </div>
-              <div className="time-tile">
+              <div className="time-tile float-tile" style={{ '--tile-delay': '0.7s' }}>
                 <span className="time-value" id="cd-minutes">{countdown.minutes}</span>
                 <span className="time-label">دقيقة</span>
               </div>
-              <div className="time-tile time-tile-accent">
+              <div className="time-tile time-tile-accent float-tile" style={{ '--tile-delay': '1.05s' }}>
                 <span className="time-value" id="cd-seconds">{countdown.seconds}</span>
                 <span className="time-label">ثانية</span>
               </div>
@@ -976,11 +1037,11 @@ export default function NewYearExperience() {
       )}
 
       {/* ========================================================= */}
-      {/* STEP 4: MAIN UNLOCKED WEBSITE                             */}
+      {/* FIXED FLOATING CONTROLS (OUTSIDE <main> FOR TRUE FIXED)   */}
       {/* ========================================================= */}
       {stage === 'main' && (
-        <main id="stage-main" className="stage main-experience stage-fade-in" aria-label="هدية السنة الجديدة">
-          {/* Persistent Floating Heart Trigger */}
+        <>
+          {/* Persistent Floating Heart Trigger — Always visible while scrolling */}
           <button
             type="button"
             id="floating-heart-btn"
@@ -989,14 +1050,33 @@ export default function NewYearExperience() {
             onClick={(e) => {
               e.stopPropagation();
               const rect = e.currentTarget.getBoundingClientRect();
-              spawnTouchHeart(rect.left + rect.width / 2, rect.top, 4);
+              spawnTouchHeart(rect.left + rect.width / 2, rect.top, 5);
             }}
           >
             ♥
           </button>
 
-          {/* Persistent Compact Mini Music Bar */}
-          <div className={`mini-player${showMiniPlayer ? '' : ' hidden'}`} aria-label="مشغل الأغنية المصغر">
+          {/* Floating Back-to-Top Button — Appears after scrolling down */}
+          <button
+            type="button"
+            id="back-to-top-btn"
+            className={`back-to-top-btn${showBackToTop ? ' is-shown' : ''}`}
+            aria-label="الرجوع لأول الصفحة"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            ↑
+          </button>
+
+          {/* Persistent Compact Mini Music Bar — Appears ONLY after scrolling below the song section */}
+          <div
+            id="mini-player"
+            className={`mini-player${showMiniPlayer ? ' is-shown' : ''}`}
+            aria-label="مشغل الأغنية المصغر"
+            aria-hidden={!showMiniPlayer}
+          >
             <img
               src={posterSrc}
               alt="جنة تكفينا"
@@ -1021,29 +1101,35 @@ export default function NewYearExperience() {
               {isPlaying ? '❚❚' : '▶'}
             </button>
           </div>
+        </>
+      )}
 
+      {/* ========================================================= */}
+      {/* STEP 4: MAIN UNLOCKED WEBSITE                             */}
+      {/* ========================================================= */}
+      {stage === 'main' && (
+        <main id="stage-main" className="stage main-experience" aria-label="هدية السنة الجديدة">
           {/* HERO SECTION */}
           <header className="hero-section">
             <div className="container hero-inner">
-              <div className="promise-pill hero-pill">وعد موري ونوني ♥ 2027</div>
-              <h1 className="hero-title">سنة جديدة سعيدة يا نوني</h1>
+              <h1 className="hero-title hero-shimmer">كل سنة وانتي معايا يا روح قلبي</h1>
               <p className="hero-subtitle">
                 داخلين ٢٠٢٧ وإيدينا في إيد بعض.. من موري لأجمل وأحن ندى في الدنيا
               </p>
               <div className="hero-ornament" aria-hidden="true">
                 <span />
-                <i>♥</i>
+                <i className="pulse-heart">♥</i>
                 <span />
               </div>
             </div>
           </header>
 
           {/* MUSIC PLAYER SECTION */}
-          <section className="section music-section" id="music-section" ref={musicSectionRef}>
+          <section className="section music-section reveal" id="music-section" ref={musicSectionRef}>
             <div className="container">
-              <div className="glass-panel music-card">
+              <div className="glass-panel music-card glow-card">
                 <div className="music-visual">
-                  <div className={`vinyl-ring${isPlaying ? ' playing' : ''}`}>
+                  <div className={`vinyl-ring float-gentle${isPlaying ? ' playing' : ''}`}>
                     <img
                       src={posterSrc}
                       alt="بوستر أغنية جنة تكفينا"
@@ -1139,7 +1225,7 @@ export default function NewYearExperience() {
           </section>
 
           {/* INTERACTIVE SEALED ENVELOPE & LOVE LETTER */}
-          <section className="section letter-section" id="letter-section">
+          <section className="section letter-section reveal" id="letter-section">
             <div className="container">
               <div className="section-head">
                 <span className="section-kicker">رسالة من قلبي ليكي</span>
@@ -1150,7 +1236,7 @@ export default function NewYearExperience() {
                 <button
                   type="button"
                   id="envelope-trigger"
-                  className={`envelope-wrapper${envelopeOpen ? ' is-open' : ''}`}
+                  className={`envelope-wrapper${envelopeOpen ? ' is-open' : ' float-envelope'}`}
                   aria-expanded={envelopeOpen}
                   aria-controls="love-letter-paper"
                   onClick={(e) => {
@@ -1174,7 +1260,7 @@ export default function NewYearExperience() {
                     </div>
                     <div className="envelope-front" />
                     <div className="envelope-flap" />
-                    <div className="wax-seal" aria-hidden="true">♥</div>
+                    <div className="wax-seal pulse-seal" aria-hidden="true">♥</div>
                   </div>
                   <div className="envelope-address">
                     <span className="env-to">إلى: ندى (نوني)</span>
@@ -1191,7 +1277,6 @@ export default function NewYearExperience() {
                     <div className="letter-content">{LOVE_LETTER_TEXT}</div>
                     <div className="letter-sign">
                       <span>حبيبك موري ♥</span>
-                      <span className="letter-promise">وعد موري ونوني</span>
                     </div>
                   </article>
                 )}
@@ -1200,9 +1285,9 @@ export default function NewYearExperience() {
           </section>
 
           {/* OUR BEGINNING COUNTER */}
-          <section className="section counter-section" id="counter-section">
+          <section className="section counter-section reveal" id="counter-section">
             <div className="container">
-              <div className="glass-panel counter-card">
+              <div className="glass-panel counter-card glow-card">
                 <div className="section-head compact">
                   <span className="section-kicker">من يوم 30/6/2026</span>
                   <h2 className="section-title">بدايتنا</h2>
@@ -1210,19 +1295,19 @@ export default function NewYearExperience() {
                 </div>
 
                 <div className="beginning-grid" dir="ltr">
-                  <div className="time-tile">
+                  <div className="time-tile float-tile" style={{ '--tile-delay': '0s' }}>
                     <span className="time-value" id="beg-days">{beginning.days}</span>
                     <span className="time-label">يوم</span>
                   </div>
-                  <div className="time-tile">
+                  <div className="time-tile float-tile" style={{ '--tile-delay': '0.35s' }}>
                     <span className="time-value" id="beg-hours">{beginning.hours}</span>
                     <span className="time-label">ساعة</span>
                   </div>
-                  <div className="time-tile">
+                  <div className="time-tile float-tile" style={{ '--tile-delay': '0.7s' }}>
                     <span className="time-value" id="beg-minutes">{beginning.minutes}</span>
                     <span className="time-label">دقيقة</span>
                   </div>
-                  <div className="time-tile time-tile-accent">
+                  <div className="time-tile time-tile-accent float-tile" style={{ '--tile-delay': '1.05s' }}>
                     <span className="time-value" id="beg-seconds">{beginning.seconds}</span>
                     <span className="time-label">ثانية</span>
                   </div>
@@ -1234,7 +1319,7 @@ export default function NewYearExperience() {
           </section>
 
           {/* 6-MONTH RELATIONSHIP TIMELINE */}
-          <section className="section timeline-section" id="timeline-section">
+          <section className="section timeline-section reveal" id="timeline-section">
             <div className="container">
               <div className="section-head">
                 <span className="section-kicker">رحلتنا سوا</span>
@@ -1242,7 +1327,7 @@ export default function NewYearExperience() {
               </div>
 
               <ol className="timeline">
-                <li className="timeline-item">
+                <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.05s' }}>
                   <div className="timeline-dot" aria-hidden="true">♥</div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">30 / 6 / 2026</span>
@@ -1251,7 +1336,7 @@ export default function NewYearExperience() {
                   </div>
                 </li>
 
-                <li className="timeline-item">
+                <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.12s' }}>
                   <div className="timeline-dot" aria-hidden="true">✦</div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">أيام التحدي</span>
@@ -1260,7 +1345,7 @@ export default function NewYearExperience() {
                   </div>
                 </li>
 
-                <li className="timeline-item">
+                <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.19s' }}>
                   <div className="timeline-dot" aria-hidden="true">♥</div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">٦ شهور كاملين</span>
@@ -1269,7 +1354,7 @@ export default function NewYearExperience() {
                   </div>
                 </li>
 
-                <li className="timeline-item">
+                <li className="timeline-item reveal reveal-slide" style={{ '--delay': '0.26s' }}>
                   <div className="timeline-dot" aria-hidden="true">★</div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">1 / 1 / 2027</span>
@@ -1278,7 +1363,7 @@ export default function NewYearExperience() {
                   </div>
                 </li>
 
-                <li className="timeline-item timeline-item-future">
+                <li className="timeline-item timeline-item-future reveal reveal-slide" style={{ '--delay': '0.33s' }}>
                   <div className="timeline-dot" aria-hidden="true">💍</div>
                   <div className="glass-panel timeline-card">
                     <span className="timeline-date">حلمنا اللي جاي</span>
@@ -1291,7 +1376,7 @@ export default function NewYearExperience() {
           </section>
 
           {/* POLAROID MEMORY ALBUM GALLERY */}
-          <section className="section gallery-section" id="gallery-section">
+          <section className="section gallery-section reveal" id="gallery-section">
             <div className="container">
               <div className="section-head">
                 <span className="section-kicker">كل صورة فيها حكاية</span>
@@ -1306,8 +1391,11 @@ export default function NewYearExperience() {
                     <button
                       key={photo.id}
                       type="button"
-                      className="polaroid-card"
-                      style={{ '--tilt': `${photo.tilt}deg` }}
+                      className="polaroid-card reveal reveal-pop"
+                      style={{
+                        '--tilt': `${photo.tilt}deg`,
+                        '--delay': `${(idx % 3) * 0.08}s`,
+                      }}
                       aria-label={`فتح الصورة ${photo.id}: ${photo.caption}`}
                       onClick={() => openLightbox(idx)}
                     >
@@ -1323,9 +1411,6 @@ export default function NewYearExperience() {
                         />
                       </div>
                       <p className="polaroid-caption">{photo.caption}</p>
-                      <span className="polaroid-index" dir="ltr">
-                        {numStr} / {PHOTOS.length}
-                      </span>
                     </button>
                   );
                 })}
@@ -1334,7 +1419,7 @@ export default function NewYearExperience() {
           </section>
 
           {/* INTERACTIVE "REASONS I LOVE YOU" FLIP CARDS */}
-          <section className="section reasons-section" id="reasons-section">
+          <section className="section reasons-section reveal" id="reasons-section">
             <div className="container">
               <div className="section-head">
                 <span className="section-kicker">اقلبي كل كارت</span>
@@ -1348,7 +1433,8 @@ export default function NewYearExperience() {
                     <button
                       key={card.num}
                       type="button"
-                      className={`flip-card${isFlipped ? ' is-flipped' : ''}`}
+                      className={`flip-card reveal reveal-pop${isFlipped ? ' is-flipped' : ''}`}
+                      style={{ '--delay': `${idx * 0.07}s` }}
                       aria-pressed={isFlipped}
                       onClick={() =>
                         setFlippedCards((prev) => ({ ...prev, [idx]: !prev[idx] }))
@@ -1357,7 +1443,7 @@ export default function NewYearExperience() {
                       <div className="flip-card-inner">
                         <div className="flip-face flip-front">
                           <span className="flip-num">{card.num}</span>
-                          <span className="flip-icon" aria-hidden="true">{card.icon}</span>
+                          <span className="flip-icon float-icon" aria-hidden="true">{card.icon}</span>
                           <h3>{card.title}</h3>
                           <span className="flip-hint">دوسي هنا</span>
                         </div>
@@ -1373,16 +1459,16 @@ export default function NewYearExperience() {
           </section>
 
           {/* DOWNLOADABLE KEEPSAKE CARD */}
-          <section className="section keepsake-section" id="keepsake-section">
+          <section className="section keepsake-section reveal" id="keepsake-section">
             <div className="container">
-              <div className="glass-panel keepsake-card-box">
+              <div className="glass-panel keepsake-card-box glow-card">
                 <div className="section-head compact">
                   <span className="section-kicker">احتفظي بيها على موبايلك</span>
                   <h2 className="section-title">كارت ذكرى ٢٠٢٧</h2>
                   <p className="section-desc">كارت معمول مخصوص عشانك تحفظيه في الجاليري ذكرى لأول سنة جديدة سوا</p>
                 </div>
 
-                <div className="keepsake-preview-wrap">
+                <div className="keepsake-preview-wrap float-gentle">
                   <canvas
                     ref={keepsakeCanvasRef}
                     id="keepsake-canvas"
@@ -1405,7 +1491,7 @@ export default function NewYearExperience() {
           </section>
 
           {/* BOTTOM SECRET MESSAGE */}
-          <section className="section secret-section" id="secret-section">
+          <section className="section secret-section reveal" id="secret-section">
             <div className="container">
               <div className="section-head compact">
                 <span className="section-kicker">حاجة صغيرة في الآخر</span>
@@ -1415,7 +1501,7 @@ export default function NewYearExperience() {
               <button
                 type="button"
                 id="secret-envelope"
-                className={`secret-envelope${secretOpen ? ' is-open' : ''}`}
+                className={`secret-envelope${secretOpen ? ' is-open' : ' float-envelope'}`}
                 aria-expanded={secretOpen}
                 onClick={(e) => {
                   const next = !secretOpen;
@@ -1428,7 +1514,7 @@ export default function NewYearExperience() {
               >
                 <div className="secret-envelope-inner">
                   <div className="secret-front">
-                    <span className="secret-wax" aria-hidden="true">♥</span>
+                    <span className="secret-wax pulse-seal" aria-hidden="true">♥</span>
                     <span className="secret-label">افتحيني يا نوني</span>
                   </div>
                   <div className="secret-back">
@@ -1442,9 +1528,9 @@ export default function NewYearExperience() {
           </section>
 
           {/* NEW YEAR WISH BOX (WHATSAPP SEND) */}
-          <section className="section wish-section" id="wish-section">
+          <section className="section wish-section reveal" id="wish-section">
             <div className="container">
-              <div className="glass-panel wish-card">
+              <div className="glass-panel wish-card glow-card">
                 <div className="section-head compact">
                   <span className="section-kicker">دورك دلوقتي يا حبيبتي</span>
                   <h2 className="section-title">اكتبي أمنيتك للسنة الجديدة</h2>
@@ -1480,14 +1566,6 @@ export default function NewYearExperience() {
               </div>
             </div>
           </section>
-
-          {/* FOOTER */}
-          <footer className="site-footer">
-            <p>
-              معمول بكل حب من <strong>موري</strong> لـ <strong>ندى (نوني)</strong> ♥
-            </p>
-            <p className="footer-promise">وعد موري ونوني — 30/6/2026 ∞ 2027</p>
-          </footer>
         </main>
       )}
 
